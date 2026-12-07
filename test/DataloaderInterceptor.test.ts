@@ -8,11 +8,15 @@ import { DataloaderFactory } from '../src/Dataloader.factory.js'
 import { store } from '../src/internal.js'
 
 describe('DataloaderInterceptor', it => {
-  it('preserves a populated loader cache when the same request is intercepted again', async t => {
+  it('preserves a populated loader cache across GraphQL resolver contexts for the same request', async t => {
     const module = await Test.createTestingModule({}).compile()
     t.onTestFinished(async () => await module.close())
     const interceptor = new DataloaderInterceptor(module.get(ModuleRef))
-    const context = new ExecutionContextHost([{}])
+    const req = {}
+    const context = new ExecutionContextHost([null, {}, { req }, {}])
+    context.setType('graphql')
+    const nested = new ExecutionContextHost([{}, {}, { req }, {}])
+    nested.setType('graphql')
     const next = { handle: vi.fn(() => of(null)) }
 
     class SampleFactory extends DataloaderFactory<string, string> {
@@ -21,14 +25,14 @@ describe('DataloaderInterceptor', it => {
     }
 
     interceptor.intercept(context, next)
-    const item = store.get(context.switchToHttp().getRequest<object>())
+    const item = store.get(req)
     const factory = new SampleFactory()
     const loader = factory.create(context)
     item?.dataloaders.set(SampleFactory, Promise.resolve(loader))
     await loader.load('42')
 
-    interceptor.intercept(context, next)
-    const reused = await store.get(context.switchToHttp().getRequest<object>())?.dataloaders.get(SampleFactory)
+    interceptor.intercept(nested, next)
+    const reused = await store.get(req)?.dataloaders.get(SampleFactory)
     await reused?.load('42')
 
     t.expect(reused).toBe(loader)
