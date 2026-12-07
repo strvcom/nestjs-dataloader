@@ -43,10 +43,15 @@ class DataloaderInterceptor implements NestInterceptor<unknown, unknown> {
   }
 
   intercept(context: ExecutionContext, next: CallHandler<unknown>) {
-    store.set(this.#options.lifetime(context), {
-      moduleRef: this.#moduleRef,
-      dataloaders: new Map(),
-    })
+    const key = this.#options.lifetime(context)
+
+    // GraphQL field resolvers can invoke this interceptor repeatedly for the same request.
+    if (!store.has(key)) {
+      store.set(key, {
+        moduleRef: this.#moduleRef,
+        dataloaders: new Map(),
+      })
+    }
 
     return next.handle()
   }
