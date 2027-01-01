@@ -1,75 +1,86 @@
+import request from 'supertest'
 import { describe, vi } from 'vitest'
-import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js'
-import { ModuleRef } from '@nestjs/core'
+import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo'
+import { Injectable } from '@nestjs/common'
+import { GraphQLModule, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql'
+import { type NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
-import { of } from 'rxjs'
-import { DataloaderInterceptor } from '../src/Dataloader.interceptor.js'
-import { DataloaderFactory } from '../src/Dataloader.factory.js'
-import { store } from '../src/internal.js'
+import { DataloaderFactory, DataloaderModule, Loader, type LoaderFrom } from '@strv/nestjs-dataloader'
 
 describe('DataloaderInterceptor', it => {
-  it('preserves a populated loader cache across GraphQL resolver contexts for the same request', async t => {
-    const module = await Test.createTestingModule({}).compile()
-    t.onTestFinished(async () => await module.close())
-    const interceptor = new DataloaderInterceptor(module.get(ModuleRef))
-    const req = {}
-    const context = new ExecutionContextHost([null, {}, { req }, {}])
-    context.setType('graphql')
-    const nested = new ExecutionContextHost([{}, {}, { req }, {}])
-    nested.setType('graphql')
-    const next = { handle: vi.fn(() => of(null)) }
-
-    class SampleFactory extends DataloaderFactory<string, string> {
-      load = vi.fn(async (keys: string[]) => await Promise.resolve(keys))
-      id = (key: string) => key
+  it('reuses loaded keys across field resolvers with interceptors enabled, but not across requests', async t => {
+    interface Item {
+      id: string
     }
 
-    interceptor.intercept(context, next)
-    const item = store.get(req)
-    const factory = new SampleFactory()
-    const loader = factory.create(context)
-    item?.dataloaders.set(SampleFactory, Promise.resolve(loader))
-    await loader.load('42')
+    @Injectable()
+    class SampleLoaderFactory extends DataloaderFactory<string, Item> {
+      load = vi.fn(async (keys: string[]) => await Promise.resolve(keys.map(id => ({ id }))))
+      id = (item: Item) => item.id
+    }
 
-    interceptor.intercept(nested, next)
-    const reused = await store.get(req)?.dataloaders.get(SampleFactory)
-    await reused?.load('42')
+    @Resolver('Item')
+    class ItemResolver {
+      @Query('item')
+      async item(@Loader(SampleLoaderFactory) loader: LoaderFrom<SampleLoaderFactory>) {
+        return await loader.load('42')
+      }
 
-    t.expect(reused).toBe(loader)
-    t.expect(factory.load).toHaveBeenCalledTimes(1)
-    t.expect(next.handle).toHaveBeenCalledTimes(2)
-  })
+      @ResolveField('first')
+      async first(@Parent() item: Item, @Loader(SampleLoaderFactory) loader: LoaderFrom<SampleLoaderFactory>) {
+        return await loader.load(item.id)
+      }
 
-  it('initializes separate stores for different requests', async t => {
-    const module = await Test.createTestingModule({}).compile()
-    t.onTestFinished(async () => await module.close())
-    const interceptor = new DataloaderInterceptor(module.get(ModuleRef))
-    const first = {}
-    const second = {}
-    const next = { handle: () => of(null) }
+      @ResolveField('second')
+      async second(@Parent() item: Item, @Loader(SampleLoaderFactory) loader: LoaderFrom<SampleLoaderFactory>) {
+        return await loader.load(item.id)
+      }
+    }
 
-    interceptor.intercept(new ExecutionContextHost([first]), next)
-    interceptor.intercept(new ExecutionContextHost([second]), next)
+    const module = await Test.createTestingModule({
+      imports: [
+        DataloaderModule.forRoot(),
+        GraphQLModule.forRoot<ApolloDriverConfig>({
+          driver: ApolloDriver,
+          typeDefs: `
+            type Query { item: Item! }
+            type Item { id: ID!, first: Item!, second: Item! }
+          `,
+          fieldResolverEnhancers: ['interceptors'],
+        }),
+      ],
+      providers: [SampleLoaderFactory, ItemResolver],
+    }).compile()
+    const app = module.createNestApplication<NestExpressApplication>()
+    t.onTestFinished(async () => await app.close())
+    await app.init()
 
-    t.expect(store.get(first)).toBeDefined()
-    t.expect(store.get(second)).toBeDefined()
-    t.expect(store.get(first)?.dataloaders).not.toBe(store.get(second)?.dataloaders)
-  })
+    const factory = module.get(SampleLoaderFactory)
 
-  it('evaluates a custom lifetime once per invocation and preserves its store', async t => {
-    const module = await Test.createTestingModule({}).compile()
-    t.onTestFinished(async () => await module.close())
-    const key = {}
-    const lifetime = vi.fn(() => key)
-    const interceptor = new DataloaderInterceptor(module.get(ModuleRef), { lifetime })
-    const next = { handle: () => of(null) }
+    const query = async () => {
+      const response = await request(app.getHttpServer())
+        .post('/graphql')
+        .send({ query: '{ item { id first { id second { id } } second { id } } }' })
 
-    interceptor.intercept(new ExecutionContextHost([{}]), next)
-    const first = store.get(key)
-    interceptor.intercept(new ExecutionContextHost([{}]), next)
+      t.expect(response.status).toBe(200)
+      t.expect(response.body).toEqual({
+        data: {
+          item: {
+            id: '42',
+            first: { id: '42', second: { id: '42' } },
+            second: { id: '42' },
+          },
+        },
+      })
+    }
 
-    t.expect(first).toBeDefined()
-    t.expect(store.get(key)).toBe(first)
-    t.expect(lifetime).toHaveBeenCalledTimes(2)
+    await query()
+    // All resolvers share the request's cache, so key '42' is loaded in just one batch.
+    t.expect(factory.load.mock.calls.map(([keys]) => keys)).toEqual([['42']])
+
+    await query()
+    // The second request has a fresh cache, adding one more batch for key '42'.
+    // This makes sure that dataloaders are not shared between requests.
+    t.expect(factory.load.mock.calls.map(([keys]) => keys)).toEqual([['42'], ['42']])
   })
 })

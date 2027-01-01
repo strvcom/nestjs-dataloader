@@ -42,9 +42,12 @@
     "@nestjs/graphql": "^12 || ^13 || ^14"
   },
   "devDependencies": {
+    "@apollo/server": "^5.5.5",
+    "@as-integrations/express5": "^1.1.2",
+    "@nestjs/apollo": "^14.3.2",
     "@nestjs/common": "^12",
     "@nestjs/core": "^12",
-    "@nestjs/graphql": "^14",
+    "@nestjs/graphql": "^14.3.2",
     "@nestjs/platform-express": "^12",
     "@nestjs/testing": "^12",
     "@strv/eslint-config-node": "^5.0.0",
@@ -55,7 +58,7 @@
     "@types/supertest": "^7",
     "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^10.13.0",
-    "graphql": "^17.0.2",
+    "graphql": "^16.16.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "supertest": "^7.0.0",
