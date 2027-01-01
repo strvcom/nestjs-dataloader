@@ -1,0 +1,340 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": { "ignoreUnknown": false },
+	"formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2 },
+	"linter": {
+		"enabled": true,
+		"rules": { "preset": "none" },
+		"includes": ["**", "!**/*.js", "!**/*.d.ts", "!node_modules"]
+	},
+	"javascript": { "formatter": { "quoteStyle": "double" } },
+	"overrides": [
+		{
+			"includes": ["**/*.ts", "**/*.mjs", "**/*.cjs", "**/*.js"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noAdjacentSpacesInRegex": "error",
+						"noArguments": "error",
+						"noCommaOperator": "error",
+						"noUselessCatch": "error",
+						"noUselessConstructor": "error",
+						"noUselessEscapeInRegex": "error",
+						"noUselessLabel": "error",
+						"noUselessLoneBlockStatements": "error",
+						"noUselessRename": "warn",
+						"noUselessReturn": "warn",
+						"noUselessStringConcat": "warn",
+						"noUselessUndefinedInitialization": "error"
+					},
+					"correctness": {
+						"noConstAssign": "error",
+						"noConstantCondition": "error",
+						"noEmptyCharacterClassInRegex": "error",
+						"noEmptyPattern": "error",
+						"noGlobalObjectCalls": "error",
+						"noInnerDeclarations": "error",
+						"noInvalidBuiltinInstantiation": "error",
+						"noInvalidConstructorSuper": "error",
+						"noInvalidUseBeforeDeclaration": "error",
+						"noPrecisionLoss": "warn",
+						"noSelfAssign": "error",
+						"noSetterReturn": "error",
+						"noSwitchDeclarations": "error",
+						"noUndeclaredDependencies": "error",
+						"noUndeclaredVariables": "error",
+						"noUnreachable": "error",
+						"noUnreachableSuper": "error",
+						"noUnresolvedImports": "error",
+						"noUnsafeFinally": "error",
+						"noUnusedInstantiation": "error",
+						"noUnusedLabels": "error",
+						"noUnusedVariables": "error",
+						"useIsNan": "error",
+						"useParseIntRadix": "warn",
+						"useValidForDirection": "error",
+						"useValidTypeof": "error",
+						"useYield": "error"
+					},
+					"nursery": {
+						"noExtendNative": "error",
+						"noImpliedEval": "error",
+						"noLoopFunc": "warn",
+						"noSelfImport": "error",
+						"noUnmodifiedLoopCondition": "warn",
+						"useImportsFirst": "error",
+						"useNamedCaptureGroup": "warn",
+						"usePromiseRejectErrors": "error",
+						"useUnicodeRegex": "error",
+						"useVarsOnTop": "warn"
+					},
+					"performance": { "noAwaitInLoops": "warn" },
+					"security": { "noGlobalEval": "error", "noScriptUrl": "error" },
+					"style": {
+						"noExcessiveClassesPerFile": "warn",
+						"useArrayLiterals": "error",
+						"useConsistentBuiltinInstantiation": "error",
+						"useDefaultSwitchClause": "error",
+						"useSpreadOverApply": "warn",
+						"useThrowOnlyError": "error"
+					},
+					"suspicious": {
+						"noAssignInExpressions": "error",
+						"noAsyncPromiseExecutor": "error",
+						"noCatchAssign": "error",
+						"noClassAssign": "error",
+						"noCompareNegZero": "error",
+						"noConfusingLabels": "error",
+						"noControlCharactersInRegex": "error",
+						"noDebugger": "error",
+						"noDoubleEquals": "error",
+						"noDuplicateCase": "error",
+						"noDuplicateClassMembers": "error",
+						"noDuplicateElseIf": "error",
+						"noDuplicateObjectKeys": "error",
+						"noDuplicateParameters": "error",
+						"noEmptyBlockStatements": "error",
+						"noFallthroughSwitchClause": "error",
+						"noFunctionAssign": "error",
+						"noGlobalAssign": "error",
+						"noImportAssign": "warn",
+						"noImportCycles": "error",
+						"noIrregularWhitespace": "error",
+						"noLabelVar": "error",
+						"noMisleadingCharacterClass": "error",
+						"noOctalEscape": "error",
+						"noProto": "error",
+						"noRedeclare": "error",
+						"noReturnAssign": "error",
+						"noSelfCompare": "error",
+						"noShadow": "error",
+						"noShadowRestrictedNames": "error",
+						"noSparseArray": "error",
+						"noTemplateCurlyInString": "warn",
+						"noUnsafeNegation": "error",
+						"noUnusedExpressions": "error",
+						"noUselessRegexBackrefs": "warn",
+						"noVar": "error",
+						"noWith": "error",
+						"useAwait": "warn",
+						"useGetterReturn": "error",
+						"useGuardForIn": "error",
+						"useIterableCallbackReturn": { "level": "error", "options": {} }
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.ts", "**/*.mjs", "**/*.cjs", "**/*.js"],
+			"linter": { "rules": {} }
+		},
+		{
+			"includes": ["**/*.ts", "**/*.mjs", "**/*.cjs", "**/*.js"],
+			"linter": {
+				"rules": {
+					"style": { "useSymbolDescription": "warn" },
+					"suspicious": { "noConsole": "warn" }
+				}
+			}
+		},
+		{
+			"includes": ["**/*.ts", "**/*.mjs", "**/*.cjs", "**/*.js"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExtraBooleanCast": "warn",
+						"noImplicitCoercions": "warn",
+						"noUselessTernary": "warn",
+						"useArrowFunction": "warn",
+						"useLiteralKeys": "warn",
+						"useMaxParams": "warn",
+						"useNumericLiterals": "warn",
+						"useRegexLiterals": "warn"
+					},
+					"nursery": {
+						"noExcessiveNestedCallbacks": {
+							"level": "warn",
+							"options": { "max": 4 }
+						},
+						"useConsistentFunctionStyle": {
+							"level": "warn",
+							"options": { "style": "declaration", "allowArrowFunctions": true }
+						}
+					},
+					"style": {
+						"noMultiAssign": "warn",
+						"noNestedTernary": "error",
+						"noUselessElse": "warn",
+						"noYodaExpression": "warn",
+						"useBlockStatements": "warn",
+						"useCollapsedElseIf": "warn",
+						"useConsistentArrowReturn": "warn",
+						"useConsistentObjectDefinitions": "warn",
+						"useConst": "warn",
+						"useDefaultParameterLast": "warn",
+						"useExportsLast": "warn",
+						"useGroupedAccessorPairs": "warn",
+						"useObjectSpread": "warn",
+						"useShorthandAssign": "warn",
+						"useSingleVarDeclarator": "warn",
+						"useTemplate": "warn"
+					},
+					"suspicious": { "useDefaultSwitchClauseLast": "warn" }
+				}
+			}
+		},
+		{ "includes": ["**/*.ts", "**/*.mjs", "**/*.cjs", "**/*.js"] },
+		{
+			"includes": ["**/*.ts"],
+			"javascript": { "globals": [] },
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noStaticOnlyClass": "warn",
+						"noUselessConstructor": "error",
+						"noUselessEmptyExport": "warn",
+						"noUselessThisAlias": "error",
+						"noUselessTypeConstraint": "warn"
+					},
+					"correctness": {
+						"noInvalidUseBeforeDeclaration": "error",
+						"noUndeclaredVariables": "off",
+						"noUnresolvedImports": "off",
+						"noUnusedVariables": "error"
+					},
+					"nursery": {
+						"noBaseToString": "warn",
+						"noFloatingPromises": "error",
+						"noImpliedEval": "error",
+						"noLoopFunc": "warn",
+						"noMisusedPromises": "error",
+						"noUnsafePlusOperands": "error",
+						"useExhaustiveSwitchCases": {
+							"level": "error",
+							"options": { "requireExplicitCase": true }
+						},
+						"useExplicitReturnType": "off",
+						"useExplicitType": "off",
+						"useNullishCoalescing": "error",
+						"useReduceTypeParameter": "warn"
+					},
+					"style": {
+						"noCommonJs": "error",
+						"noInferrableTypes": "error",
+						"noNamespace": "error",
+						"noNonNullAssertion": "warn",
+						"noParameterProperties": "warn",
+						"useArrayLiterals": "error",
+						"useAsConstAssertion": "warn",
+						"useConsistentArrayType": {
+							"level": "warn",
+							"options": { "syntax": "shorthand" }
+						},
+						"useConsistentEnumValueType": "warn",
+						"useConsistentMemberAccessibility": {
+							"level": "warn",
+							"options": { "accessibility": "noPublic" }
+						},
+						"useConsistentTypeDefinitions": "warn",
+						"useImportType": { "level": "warn", "options": {} },
+						"useLiteralEnumMembers": "warn",
+						"useShorthandFunctionType": "error",
+						"useThrowOnlyError": "error"
+					},
+					"suspicious": {
+						"noConfusingVoidType": "warn",
+						"noDuplicateClassMembers": "error",
+						"noDuplicateEnumValues": "error",
+						"noEmptyInterface": "warn",
+						"noExplicitAny": "error",
+						"noForIn": "error",
+						"noMisleadingInstantiator": "error",
+						"noNonNullAssertedOptionalChain": "error",
+						"noRedeclare": "error",
+						"noShadow": { "level": "error", "options": {} },
+						"noTsIgnore": "warn",
+						"noUnnecessaryConditions": "warn",
+						"noUnusedExpressions": "off",
+						"useAdjacentOverloadSignatures": "warn",
+						"useArraySortCompare": "error",
+						"useAwait": "warn",
+						"useNamespaceKeyword": "warn"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.ts"],
+			"linter": {
+				"rules": {
+					"style": { "useSymbolDescription": "warn" },
+					"suspicious": { "noConsole": "warn" }
+				}
+			}
+		},
+		{
+			"includes": ["**/*.ts"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"useLiteralKeys": "warn",
+						"useOptionalChain": "warn"
+					},
+					"nursery": {
+						"noMeaninglessVoidOperator": "warn",
+						"useIncludes": "warn",
+						"useRegexpExec": "warn",
+						"useStringStartsEndsWith": "warn"
+					},
+					"style": {
+						"useAsConstAssertion": "warn",
+						"useConsistentMethodSignatures": "warn",
+						"useConsistentTypeDefinitions": "warn",
+						"useDefaultParameterLast": "warn",
+						"useForOf": "warn",
+						"useNamingConvention": {
+							"level": "warn",
+							"options": {
+								"strictCase": false,
+								"requireAscii": false,
+								"conventions": [
+									{
+										"selector": { "kind": "class" },
+										"formats": ["PascalCase"]
+									},
+									{
+										"selector": { "kind": "classMethod" },
+										"formats": ["camelCase"]
+									},
+									{
+										"selector": { "kind": "enumMember" },
+										"formats": ["PascalCase", "CONSTANT_CASE"]
+									},
+									{
+										"selector": { "kind": "typeLike" },
+										"formats": ["PascalCase"]
+									}
+								]
+							}
+						},
+						"useUnifiedTypeSignatures": "warn"
+					},
+					"suspicious": {
+						"noExtraNonNullAssertion": "warn",
+						"noTsIgnore": "warn"
+					}
+				}
+			}
+		},
+		{ "includes": ["**/*.ts"] },
+		{
+			"includes": ["**/*.test.ts"],
+			"linter": { "rules": { "style": { "noExcessiveClassesPerFile": "off" } } }
+		}
+	],
+	"assist": {
+		"enabled": true,
+		"actions": { "source": { "organizeImports": "on" } }
+	}
+}

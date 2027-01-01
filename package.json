@@ -42,6 +42,7 @@
     "@nestjs/graphql": "^12 || ^13 || ^14"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.5.15",
     "@nestjs/common": "^12",
     "@nestjs/core": "^12",
     "@nestjs/graphql": "^14",
